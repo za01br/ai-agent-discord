@@ -10,7 +10,6 @@
   "devDependencies": {
     "@types/bun": "latest",
     "@types/node": "^22.13.5",
-    "mastra": "^0.2.7-alpha.1",
     "tsx": "^4.19.3"
   },
   "peerDependencies": {
@@ -19,7 +18,11 @@
   "dependencies": {
     "@ai-sdk/azure": "^1.1.15",
     "@ai-sdk/google": "^1.1.17",
+    "@ai-sdk/openai": "^1.1.15",
+    "@mastra/core": "^0.4.4",
     "@mastra/memory": "^0.1.7",
+    "mastra": "^0.2.8",
+    "zod": "^3.24.2",
     "discord.js": "^14.18.0"
   }
 }

@@ -1,5 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { Agent } from "@mastra/core/agent";
+import { LibSQLStore } from "@mastra/core/storage/libsql";
+import { Memory } from "@mastra/memory";
 import { readFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -20,15 +22,12 @@ async function loadText() {
   }
 }
 
+const memory = new Memory({});
+
 export const mastraDocsHelper = new Agent({
   name: "MastraDocsHelper",
-  instructions: `${instructions} ${await loadText()}`, // Await the result of loadText()
+  instructions: `${instructions} ${await loadText()}`,
   model: google("gemini-2.0-flash-001"),
-  tools: { createGithubIssue },
-});
-
-export const simpleAgent = new Agent({
-  name: "simpleAgent",
-  instructions: `You are a helpful assistant`,
-  model: google("gemini-2.0-flash-001"),
+  // tools: { createGithubIssue },
+  memory,
 });

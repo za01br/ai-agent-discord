@@ -10,8 +10,7 @@ import {
 } from "discord.js";
 import { createLogger } from "@mastra/core/logger";
 import { Mastra } from "@mastra/core";
-// import { mastraDocsHelper } from "./mastra/agents";
-import { simpleAgent } from "./mastra/agents";
+import { mastraDocsHelper } from "./mastra/agents";
 
 // Store active threads and their original users
 const activeThreads = new Map<string, string>(); // Map<threadId, userId>
@@ -26,15 +25,10 @@ const client = new Client({
 });
 
 const mastra = new Mastra({
-  agents: { simpleAgent },
-  logger: createLogger({
-    name: "CONSOLE",
-    level: "info",
-  }),
+  agents: { mastraDocsHelper },
 });
 
-// const agent = await mastra.getAgent("mastraDocsHelper");
-const agent = await mastra.getAgent("simpleAgent");
+const agent = await mastra.getAgent("mastraDocsHelper");
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Ready! Logged in as ${readyClient.user.tag}`);
@@ -63,9 +57,10 @@ client.on(Events.MessageCreate, async (message: Message) => {
       "Message received in threadId " + threadId + ", from userId: " + userId
     );
     // Process the agent request
+    let useStringId = String(threadId);
     const userReply = message.content;
     const agentResponse = await agent.generate(userReply, {
-      threadId: threadId,
+      threadId: useStringId,
       resourceId: userId,
     });
     const result: string = agentResponse.text;
@@ -125,7 +120,9 @@ async function handleAgentCommand(interaction: CommandInteraction) {
 
     // Create a thread from the message
     const thread = await interaction.channel.threads.create({
-      name: `Agent Query: ${question.substring(0, 50)}${question.length > 50 ? "..." : ""}`,
+      name: `Agent Query: ${question.substring(0, 50)}${
+        question.length > 50 ? "..." : ""
+      }`,
       autoArchiveDuration: ThreadAutoArchiveDuration.OneDay,
       startMessage: replyMessage.id,
       reason: "Agent query thread",
@@ -140,9 +137,10 @@ async function handleAgentCommand(interaction: CommandInteraction) {
     // Send a processing message in the thread
     await thread.send("Generating response...");
 
+    let useStringId = String(thread.id);
     // Process the agent request
     const response = await agent.generate(question, {
-      threadId: thread.id,
+      threadId: useStringId,
       resourceId: interaction.user.id,
     });
     const result: string = response.text;
