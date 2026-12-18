@@ -62,6 +62,10 @@ Add that to `~/.zshrc`; `claude-work` then uses the same account as the Claude (
   `CLAUDE_APP="/path/to/Claude.app" ./claude-profile.sh create work`.
 - **macOS says the app can't be opened**: right-click it → Open, once.
 - **The regular Claude icon won't open while Claude (work) runs**: use
-  Claude (main) instead (step 4), or run `open -n -a Claude` in Terminal.
+  Claude (main) instead (step 4), or run `env -u CLAUDE_CONFIG_DIR open -n -a Claude` in Terminal.
+- **Normal Claude says "Couldn't find this session's messages"**: it was started
+  from inside a profile (for example by Claude Code running in Claude (work)) and
+  picked up that profile's folder. Quit it and open it with Claude (main) or the
+  `env -u` command above.
 - **The second app opened your first account**: you signed in while the normal
   Claude was running. Quit both, open only Claude (work), sign out and in again.

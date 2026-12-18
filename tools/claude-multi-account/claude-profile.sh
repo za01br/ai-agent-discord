@@ -71,6 +71,8 @@ PLIST
     cat > "$app/Contents/MacOS/launcher" <<LAUNCHER
 #!/bin/bash
 # Starts Claude desktop with your normal account, even while another profile is open.
+# Drop any profile setting inherited from where it was started (e.g. a profile's terminal).
+unset CLAUDE_CONFIG_DIR
 exec "$CLAUDE_APP/Contents/MacOS/Claude" "\$@"
 LAUNCHER
   else
