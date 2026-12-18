@@ -18,8 +18,13 @@ This creates `~/Applications/Claude (work).app`.
 2. Open **Claude (work)** (Spotlight → "Claude (work)") and sign in with your
    **second** account.
 3. Turn on **Remote Control** in its settings.
-4. Open your normal **Claude** again. Both now run at the same time, each with
-   its own account and its own Remote Control.
+4. Run `./claude-profile.sh create main` and open **Claude (main)** for your
+   first account. Both now run at the same time, each with its own account and
+   its own Remote Control.
+
+   Why not the regular Claude icon? While Claude (work) is open, macOS thinks
+   "Claude" is already running, so the regular icon only brings the work window
+   to the front. Claude (main) opens your normal account as its own copy.
 
 From then on, just open both apps whenever you like. You only repeat step 1 if
 you ever need to sign in again to the second app.
@@ -56,5 +61,7 @@ Add that to `~/.zshrc`; `claude-work` then uses the same account as the Claude (
 - **"Claude desktop not found"**: if Claude isn't in `/Applications`, run
   `CLAUDE_APP="/path/to/Claude.app" ./claude-profile.sh create work`.
 - **macOS says the app can't be opened**: right-click it → Open, once.
+- **The regular Claude icon won't open while Claude (work) runs**: use
+  Claude (main) instead (step 4), or run `open -n -a Claude` in Terminal.
 - **The second app opened your first account**: you signed in while the normal
   Claude was running. Quit both, open only Claude (work), sign out and in again.

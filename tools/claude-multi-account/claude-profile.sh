@@ -4,6 +4,8 @@
 #
 #   ./claude-profile.sh create work      -> makes ~/Applications/Claude (work).app
 #   ./claude-profile.sh remove work      -> deletes that app (add --purge to delete its data)
+#   ./claude-profile.sh create main      -> makes ~/Applications/Claude (main).app: your normal
+#                                           account, but able to open while another profile runs
 #   ./claude-profile.sh list             -> shows the profiles you have
 #
 # How it works: the new app is a tiny wrapper that starts the real
@@ -35,7 +37,8 @@ create() {
 
   local app; app="$(app_path "$name")"
   local data="$DATA_ROOT/$name"
-  mkdir -p "$APPS_DIR" "$data/app-data" "$data/claude-config"
+  mkdir -p "$APPS_DIR"
+  [[ "$name" == "main" ]] || mkdir -p "$data/app-data" "$data/claude-config"
   rm -rf "$app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 
@@ -62,18 +65,32 @@ create() {
 </plist>
 PLIST
 
-  cat > "$app/Contents/MacOS/launcher" <<LAUNCHER
+  if [[ "$name" == "main" ]]; then
+    # Normal account and data. Clicking the regular Claude icon while a profile runs only
+    # focuses the already-running "Claude"; starting the binary directly opens a new copy.
+    cat > "$app/Contents/MacOS/launcher" <<LAUNCHER
+#!/bin/bash
+# Starts Claude desktop with your normal account, even while another profile is open.
+exec "$CLAUDE_APP/Contents/MacOS/Claude" "\$@"
+LAUNCHER
+  else
+    cat > "$app/Contents/MacOS/launcher" <<LAUNCHER
 #!/bin/bash
 # Starts Claude desktop as profile "$name" (separate account, data and Remote Control).
 export CLAUDE_CONFIG_DIR="$data/claude-config"
 exec "$CLAUDE_APP/Contents/MacOS/Claude" --user-data-dir="$data/app-data" "\$@"
 LAUNCHER
+  fi
   chmod +x "$app/Contents/MacOS/launcher"
 
   codesign --force --sign - "$app" >/dev/null 2>&1 || true   # ad-hoc sign so macOS runs it quietly
   touch "$app"
 
   echo "Created: $app"
+  if [[ "$name" == "main" ]]; then
+    echo "Use this instead of the regular Claude icon to open your first account."
+    return
+  fi
   echo "Data:    $data"
   echo
   echo "Next: open it (Spotlight: \"Claude ($name)\"), sign in with your other account,"
@@ -84,7 +101,7 @@ remove() {
   local name="$1"; check_name "$name"
   rm -rf "$(app_path "$name")"
   echo "Removed app $(app_path "$name")"
-  if [[ "${2:-}" == "--purge" ]]; then
+  if [[ "${2:-}" == "--purge" && "$name" != "main" ]]; then
     rm -rf "${DATA_ROOT:?}/$name"
     echo "Deleted data $DATA_ROOT/$name"
   else
@@ -100,5 +117,5 @@ case "${1:-}" in
   create) create "${2:-}" ;;
   remove) remove "${2:-}" "${3:-}" ;;
   list)   list ;;
-  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
